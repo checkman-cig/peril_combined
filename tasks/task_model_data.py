@@ -23,7 +23,7 @@ for peril in PERILS:
     output_dir = LOCAL_DATA_ROOT / "output" / f"peril_{peril}"
 
     dependencies = {
-        "runner": PROJECT_ROOT / "scripts" / "02_build_model_data.py",
+        "runner": PROJECT_ROOT / "scripts" / "03_build_model_data.py",
         "build_logic": PROJECT_ROOT / "src" / "build_model_data.py",
         "config": PROJECT_ROOT / "src" / "config.py",
         "policy_year": final_dir / "policy_year.csv",

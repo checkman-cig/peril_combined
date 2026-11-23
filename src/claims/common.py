@@ -167,6 +167,8 @@ def aggregate_to_claim_level(df, iso_peril_group, iso_perils):
         .agg(**named_aggs)
     )
 
+    df_claims = df_claims[df_claims["loss_incurred"] > 0].copy()
+
     df_claims["catastrophe"] = (
         df_claims["catastrophe"]
         .fillna("")
