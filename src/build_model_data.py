@@ -10,8 +10,8 @@ import matplotlib.pyplot as plt
 
 
 CLAIMS_KEYS = ["policy_search_nbr", "building_key", "year"]
-GEOCODE_KEYS = ["policy_search_nbr", "location_number"]
-LOCATION_KEYS = ["policy_search_nbr", "building_key", "location_number"]
+GEOCODE_KEYS = ["policy_search_nbr", "building_key"]
+LOCATION_KEYS = ["policy_search_nbr", "building_key"]
 
 
 def load_csv(path: Path, label: str) -> pd.DataFrame:
@@ -236,7 +236,7 @@ def build_model_data(peril: str, data_root: str | Path) -> Path:
     )
     df_model = merge_with_diagnostics(
         df_model,
-        df_policy_location,
+        df_policy_location.drop(columns="location_number"),
         LOCATION_KEYS,
         "Policy location join",
         "many_to_one",

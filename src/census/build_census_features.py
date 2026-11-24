@@ -1,4 +1,4 @@
-"""Download ACS tract data and build policy-level Census features."""
+"""Download ACS tract data and build tract-level Census features."""
 
 import os
 from pathlib import Path
@@ -76,19 +76,83 @@ ACS_VARIABLES = [
 ]
 
 
-def build_census_features(
+ACS_DETAIL_URL = f"https://api.census.gov/data/{YEAR}/acs/acs5"
+ACS_DETAIL_VARIABLES = [
+    # B01001
+    "B01001_001E",
+    "B01001_003E",
+    "B01001_027E",
+    # B14005
+    "B14005_001E",
+    "B14005_010E",
+    "B14005_011E",
+    "B14005_014E",
+    "B14005_015E",
+    "B14005_024E",
+    "B14005_025E",
+    "B14005_028E",
+    "B14005_029E",
+    # B18104
+    "B18104_001E",
+    "B18104_004E",
+    "B18104_007E",
+    "B18104_010E",
+    "B18104_013E",
+    "B18104_016E",
+    "B18104_020E",
+    "B18104_023E",
+    "B18104_026E",
+    "B18104_029E",
+    "B18104_032E",
+    # B18105
+    "B18105_001E",
+    "B18105_004E",
+    "B18105_007E",
+    "B18105_010E",
+    "B18105_013E",
+    "B18105_016E",
+    "B18105_020E",
+    "B18105_023E",
+    "B18105_026E",
+    "B18105_029E",
+    "B18105_032E",
+    # B25014
+    "B25014_001E",
+    "B25014_005E",
+    "B25014_006E",
+    "B25014_007E",
+    "B25014_011E",
+    "B25014_012E",
+    "B25014_013E",
+    # B25024
+    "B25024_001E",
+    "B25024_004E",
+    "B25024_005E",
+    "B25024_006E",
+    "B25024_007E",
+    "B25024_008E",
+    "B25024_009E",
+    # B25038
+    "B25038_009E",
+    "B25038_010E",
+    # B25070
+    "B25070_001E",
+    "B25070_008E",
+    "B25070_009E",
+    "B25070_010E",
+    "B25070_011E",
+]
+
+
+def census_fetch_features(
     tiger_dir: str | Path,
-    crosswalk_path: str | Path,
     raw_path: str | Path,
     tract_features_path: str | Path,
-    final_path: str | Path,
-) -> tuple[Path, Path, Path]:
-    """Download ACS data and create tract- and policy-level feature files."""
+) -> tuple[Path, Path]:
+    """Download ACS data and create tract-level feature files."""
     tiger_dir = Path(tiger_dir)
-    crosswalk_path = Path(crosswalk_path)
     raw_path = Path(raw_path)
     tract_features_path = Path(tract_features_path)
-    final_path = Path(final_path)
 
     api_key = os.environ.get("CENSUS_API_KEY")
     if not api_key:
@@ -98,7 +162,6 @@ def build_census_features(
 
     raw_path.parent.mkdir(parents=True, exist_ok=True)
     tract_features_path.parent.mkdir(parents=True, exist_ok=True)
-    final_path.parent.mkdir(parents=True, exist_ok=True)
 
     state_frames = []
 
@@ -117,6 +180,20 @@ def build_census_features(
 
         data = response.json()
         state_data = pd.DataFrame(data[1:], columns=data[0])
+        for start in range(0, len(ACS_DETAIL_VARIABLES), 49):
+            detail_params = {
+                **params,
+                "get": ",".join(ACS_DETAIL_VARIABLES[start:start + 49]),
+            }
+            response = requests.get(ACS_DETAIL_URL, params=detail_params, timeout=60)
+            response.raise_for_status()
+            detail = response.json()
+            detail_data = pd.DataFrame(detail[1:], columns=detail[0])
+            state_data = state_data.merge(
+                detail_data, on=["state", "county", "tract"],
+                how="left", validate="one_to_one",
+            )
+
         state_data["state_abbr"] = state_abbr
         state_frames.append(state_data)
 
@@ -135,6 +212,13 @@ def build_census_features(
     )
     acs[ACS_VARIABLES] = acs[ACS_VARIABLES].mask(
         acs[ACS_VARIABLES] < 0
+    )
+
+    acs[ACS_DETAIL_VARIABLES] = acs[ACS_DETAIL_VARIABLES].apply(
+        pd.to_numeric, errors="coerce",
+    )
+    acs[ACS_DETAIL_VARIABLES] = acs[ACS_DETAIL_VARIABLES].mask(
+        acs[ACS_DETAIL_VARIABLES] < 0
     )
 
     tract_area_frames = []
@@ -237,6 +321,43 @@ def build_census_features(
         ),
     })
 
+    tract_features["demographic_total_population"] = (
+        acs["B01001_001E"]
+    )
+    tract_features["demographic_share_under_5"] = (
+        acs[["B01001_003E", "B01001_027E"]].sum(axis=1, min_count=2) / acs["B01001_001E"].replace(0, np.nan)
+    )
+    tract_features["demographic_disconnected_youth_share"] = (
+        acs[["B14005_010E", "B14005_011E", "B14005_014E", "B14005_015E", "B14005_024E", "B14005_025E", "B14005_028E", "B14005_029E"]].sum(axis=1, min_count=8) / acs["B14005_001E"].replace(0, np.nan)
+    )
+    tract_features["demographic_cognitive_difficulty_share"] = (
+        acs[["B18104_004E", "B18104_007E", "B18104_010E", "B18104_013E", "B18104_016E", "B18104_020E", "B18104_023E", "B18104_026E", "B18104_029E", "B18104_032E"]].sum(axis=1, min_count=10) / acs["B18104_001E"].replace(0, np.nan)
+    )
+    tract_features["demographic_ambulatory_difficulty_share"] = (
+        acs[["B18105_004E", "B18105_007E", "B18105_010E", "B18105_013E", "B18105_016E", "B18105_020E", "B18105_023E", "B18105_026E", "B18105_029E", "B18105_032E"]].sum(axis=1, min_count=10) / acs["B18105_001E"].replace(0, np.nan)
+    )
+    tract_features["housing_occupied_units"] = (
+        acs["B25014_001E"]
+    )
+    tract_features["housing_overcrowding_share"] = (
+        acs[["B25014_005E", "B25014_006E", "B25014_007E", "B25014_011E", "B25014_012E", "B25014_013E"]].sum(axis=1, min_count=6) / acs["B25014_001E"].replace(0, np.nan)
+    )
+    tract_features["housing_share_2_4_units"] = (
+        acs[["B25024_004E", "B25024_005E"]].sum(axis=1, min_count=2) / acs["B25024_001E"].replace(0, np.nan)
+    )
+    tract_features["housing_share_5_plus_units"] = (
+        acs[["B25024_006E", "B25024_007E", "B25024_008E", "B25024_009E"]].sum(axis=1, min_count=4) / acs["B25024_001E"].replace(0, np.nan)
+    )
+    tract_features["housing_renter_share_moved_2023_or_later"] = (
+        acs[["B25038_010E"]].sum(axis=1, min_count=1) / acs["B25038_009E"].replace(0, np.nan)
+    )
+    tract_features["housing_rent_burden_35_plus_share"] = (
+        acs[["B25070_008E", "B25070_009E", "B25070_010E"]].sum(axis=1, min_count=3) / (acs["B25070_001E"] - acs["B25070_011E"]).replace(0, np.nan)
+    )
+    tract_features["housing_rent_burden_50_plus_share"] = (
+        acs["B25070_010E"] / (acs["B25070_001E"] - acs["B25070_011E"]).replace(0, np.nan)
+    )
+
     tract_features["housing_density"] = (
         tract_features["housing_units"]
         / tract_features["housing_land_sq_miles"]
@@ -263,35 +384,15 @@ def build_census_features(
     )
     tract_features.to_csv(tract_features_path, index=False)
 
-    crosswalk = pd.read_csv(
-        crosswalk_path,
-        dtype={"tract_geoid": "string"},
-    )
-
-    census_geo = crosswalk.merge(
-        tract_features,
-        on="tract_geoid",
-        how="left",
-    )
-    census_geo.to_csv(final_path, index=False)
-
-    matched_count = census_geo["housing_units"].notna().sum()
     print(f"Saved raw ACS data to {raw_path}")
     print(f"Saved {len(tract_features):,} tract rows to {tract_features_path}")
-    print(f"Saved {len(census_geo):,} policy rows to {final_path}")
-    print(f"Matched {matched_count:,} policy rows to ACS data")
 
-    return raw_path, tract_features_path, final_path
+    return raw_path, tract_features_path
 
 
 def main() -> None:
-    build_census_features(
+    census_fetch_features(
         tiger_dir=DEFAULT_DATA_ROOT / "raw" / "census" / f"tiger_{YEAR}",
-        crosswalk_path=(
-            DEFAULT_DATA_ROOT
-            / "interim"
-            / "census_tract_crosswalk_2geo.csv"
-        ),
         raw_path=(
             DEFAULT_DATA_ROOT
             / "raw"
@@ -302,11 +403,6 @@ def main() -> None:
             DEFAULT_DATA_ROOT
             / "interim"
             / f"census_tract_features_{YEAR}.csv"
-        ),
-        final_path=(
-            DEFAULT_DATA_ROOT
-            / "final"
-            / f"census_geo_{YEAR}.csv"
         ),
     )
 

@@ -10,8 +10,8 @@ from pyproj import Transformer
 from rasterio.mask import mask
 
 
-GEOCODE_KEYS = ["policy_search_nbr", "location_number"]
-ID_COLUMNS = ["policy_search_nbr", "building_key", "location_number"]
+GEOCODE_KEYS = ["policy_search_nbr", "building_key"]
+ID_COLUMNS = ["policy_search_nbr", "building_key"]
 COORD_COLUMNS = ["latitude", "longitude"]
 
 

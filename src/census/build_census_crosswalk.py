@@ -65,11 +65,10 @@ def build_census_geography(
     policy_columns = [
         "policy_search_nbr",
         "building_key",
-        "location_number",
         "latitude",
         "longitude",
     ]
-    geocode_keys = ["policy_search_nbr", "location_number"]
+    geocode_keys = ["policy_search_nbr", "building_key"]
 
     df_geo = pd.read_csv(geocoded_path, usecols=policy_columns)
     df_geo["latitude"] = pd.to_numeric(df_geo["latitude"], errors="coerce")
@@ -115,7 +114,6 @@ def build_census_geography(
     output_columns = [
         "policy_search_nbr",
         "building_key",
-        "location_number",
     ]
 
     matched = (

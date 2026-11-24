@@ -66,6 +66,17 @@ def main():
     if len(result) != len(policy):
         raise RuntimeError("Geocoding join changed the number of policy rows.")
 
+    result = result[[
+        "policy_search_nbr",
+        "building_key",
+        "location_number",
+        "address",
+        "matched_address",
+        "longitude",
+        "latitude",
+        "qc_flag",
+    ]]
+
     result.to_csv(output_path, index=False)
     print(f"Saved {len(result):,} policy locations: {output_path}")
     print(result["qc_flag"].value_counts(dropna=False).to_string())

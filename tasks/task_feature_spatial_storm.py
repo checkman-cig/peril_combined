@@ -28,6 +28,7 @@ _STORM_FEATURE_GRID_PATHS = {
 }
 
 _STORM_SPATIAL_DEPENDENCIES = {
+    "spatial_tools_code": PROJECT_ROOT / "src" / "spatial" / "spatial_tools.py",
     "policy_geocoded": LOCAL_DATA_ROOT / "final" / "policy_geocoded.csv",
     "hrrr_code": PROJECT_ROOT / "src" / "spatial" / "hrrr.py",
     **_STORM_FEATURE_GRID_PATHS,

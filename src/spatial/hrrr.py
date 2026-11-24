@@ -106,6 +106,8 @@ def build_location_hrrr_grid_map(
         out.loc[has_coord, "hrrr_y"] = grid_y[nearest].astype("int32")
         out.loc[has_coord, "hrrr_x"] = grid_x[nearest].astype("int32")
         out.loc[has_coord, "hrrr_distance_km"] = chord_distance_to_km(distance)
+        too_far = out["hrrr_distance_km"] > 3.0
+        out.loc[too_far, ["hrrr_y", "hrrr_x"]] = np.nan
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     out.to_csv(output_path, index=False)
