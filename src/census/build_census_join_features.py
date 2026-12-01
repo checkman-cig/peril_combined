@@ -8,7 +8,7 @@ YEAR = 2024
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_DATA_ROOT = PROJECT_ROOT / "data"
+
 
 
 def build_census_property_features(
@@ -45,21 +45,27 @@ def build_census_property_features(
 
 
 def main() -> None:
+    import sys
+    sys.path.insert(0, str(PROJECT_ROOT))
+    from src.config import LOCAL_DATA_ROOT
+
     build_census_property_features(
         crosswalk_path=(
-            DEFAULT_DATA_ROOT
+            LOCAL_DATA_ROOT
             / "interim"
-            / "census_tract_crosswalk_2geo.csv"
+            / "crosswalks" / "location_crosswalk.csv"
         ),
         tract_features_path=(
-            DEFAULT_DATA_ROOT
-            / "interim"
+            LOCAL_DATA_ROOT
+            / "raw"
+            / "census"
             / f"census_tract_features_{YEAR}.csv"
         ),
         final_path=(
-            DEFAULT_DATA_ROOT
+            LOCAL_DATA_ROOT
             / "final"
-            / f"census_geo_{YEAR}.csv"
+            / "features"
+            / "features_census.csv"
         ),
     )
 

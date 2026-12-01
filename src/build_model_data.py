@@ -8,6 +8,8 @@ import pandas as pd
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+from src.config import PERIL_FEATURES
+
 
 CLAIMS_KEYS = ["policy_search_nbr", "building_key", "year"]
 GEOCODE_KEYS = ["policy_search_nbr", "building_key"]
@@ -188,10 +190,6 @@ def build_model_data(peril: str, data_root: str | Path) -> Path:
         final_dir / "policy_geocoded.csv",
         "policy_geocoded",
     )
-    df_census = load_csv(
-        final_dir / "census_geo_2024.csv",
-        "census_geo_2024",
-    )
     df_claims = load_csv(
         final_dir / f"claims_{peril}.csv",
         f"claims_{peril}",
@@ -200,11 +198,6 @@ def build_model_data(peril: str, data_root: str | Path) -> Path:
         final_dir / "claims_history.csv",
         "claims_history",
     )
-    df_spatial = load_csv(
-        final_dir / f"features_spatial_{peril}.csv",
-        f"features_spatial_{peril}",
-    )
-
     save_claim_plots(
         df_claims=df_claims,
         peril=peril,
@@ -241,23 +234,20 @@ def build_model_data(peril: str, data_root: str | Path) -> Path:
         "Policy location join",
         "many_to_one",
     )
-    df_model = merge_with_diagnostics(
-        df_model,
-        df_census,
-        LOCATION_KEYS,
-        "Census join",
-        "many_to_one",
-    )
+    for source in PERIL_FEATURES[peril]:
+        df_features = load_csv(
+            final_dir / "features" / f"features_{source}.csv",
+            f"features_{source}",
+        )
+        df_model = merge_with_diagnostics(
+            df_model,
+            df_features,
+            LOCATION_KEYS,
+            f"{source.capitalize()} features join",
+            "many_to_one",
+        )
 
-    df_model = df_model.copy()
-
-    df_model = merge_with_diagnostics(
-        df_model,
-        df_spatial,
-        LOCATION_KEYS,
-        "Spatial features join",
-        "many_to_one",
-    )
+        df_model = df_model.copy()
 
     df_model = df_model[df_model["policy_form"] != "DFC-1"].copy()
 

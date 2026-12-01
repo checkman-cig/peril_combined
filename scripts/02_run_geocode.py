@@ -12,7 +12,7 @@ from src import geocode_utils
 
 def main():
     policy_path = LOCAL_DATA_ROOT / "final" / "policy_location.csv"
-    progress_path = LOCAL_DATA_ROOT / "interim" / "geocode_batch_results.csv"
+    progress_path = LOCAL_DATA_ROOT / "interim" / "geocode" / "geocode_batch_results.csv"
     output_path = LOCAL_DATA_ROOT / "final" / "policy_geocoded.csv"
 
     policy = pd.read_csv(policy_path, low_memory=False)

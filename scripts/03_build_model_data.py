@@ -2,7 +2,7 @@
 
 Run from the project root:
 
-    python scripts/02_build_model_data.py --peril fire
+    python scripts/03_build_model_data.py --peril fire
 """
 
 from pathlib import Path
@@ -23,7 +23,7 @@ def parse_args():
     parser.add_argument(
         "--peril",
         required=True,
-        help="Peril name used in claims_<peril> and features_spatial_<peril>.",
+        help="Peril name configured in PERIL_FEATURES and used in claims_<peril>.",
     )
     parser.add_argument(
         "--data-root",

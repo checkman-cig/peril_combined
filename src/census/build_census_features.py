@@ -20,7 +20,7 @@ STATES = {
 ACS_URL = f"https://api.census.gov/data/{YEAR}/acs/acs5/profile"
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_DATA_ROOT = PROJECT_ROOT / "data"
+
 
 ACS_VARIABLES = [
     # Housing
@@ -391,17 +391,22 @@ def census_fetch_features(
 
 
 def main() -> None:
+    import sys
+    sys.path.insert(0, str(PROJECT_ROOT))
+    from src.config import LOCAL_DATA_ROOT
+
     census_fetch_features(
-        tiger_dir=DEFAULT_DATA_ROOT / "raw" / "census" / f"tiger_{YEAR}",
+        tiger_dir=LOCAL_DATA_ROOT / "raw" / "census" / f"tiger_{YEAR}",
         raw_path=(
-            DEFAULT_DATA_ROOT
+            LOCAL_DATA_ROOT
             / "raw"
             / "census"
             / f"acs_tract_raw_{YEAR}.csv"
         ),
         tract_features_path=(
-            DEFAULT_DATA_ROOT
-            / "interim"
+            LOCAL_DATA_ROOT
+            / "raw"
+            / "census"
             / f"census_tract_features_{YEAR}.csv"
         ),
     )

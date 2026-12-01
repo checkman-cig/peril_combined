@@ -11,14 +11,10 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.config import LOCAL_DATA_ROOT
+from src.config import LOCAL_DATA_ROOT, PERIL_FEATURES
 
 
-# Add another peril here after its claims and spatial feature files exist.
-PERILS = ("fire","storm")
-
-
-for peril in PERILS:
+for peril in PERIL_FEATURES:
     final_dir = LOCAL_DATA_ROOT / "final"
     output_dir = LOCAL_DATA_ROOT / "output" / f"peril_{peril}"
 
@@ -29,10 +25,12 @@ for peril in PERILS:
         "policy_year": final_dir / "policy_year.csv",
         "policy_location": final_dir / "policy_location.csv",
         "policy_geocoded": final_dir / "policy_geocoded.csv",
-        "census": final_dir / "census_geo_2024.csv",
         "claims": final_dir / f"claims_{peril}.csv",
         "claims_history": final_dir / "claims_history.csv",
-        "spatial_features": final_dir / f"features_spatial_{peril}.csv",
+        **{
+            f"features_{source}": final_dir / "features" / f"features_{source}.csv"
+            for source in PERIL_FEATURES[peril]
+        },
     }
 
     products = {

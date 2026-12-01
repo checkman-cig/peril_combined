@@ -1,4 +1,4 @@
-"""Build spatial features used by the fire model."""
+"""Build property-level PRISM features."""
 
 from pathlib import Path
 import sys
@@ -18,18 +18,18 @@ from src.spatial.spatial_tools import build_spatial_features
 
 PRISM_JAN_TMEAN_PATH = (
     LOCAL_DATA_ROOT
-    / "interim"
-    / "spatial"
+    / "raw"
     / "prism"
     / PRISM_JAN_TMEAN_OUTPUT
 )
-SPATIAL_FIRE_PATH = (
+PRISM_FEATURE_PATH = (
     LOCAL_DATA_ROOT
     / "final"
-    / "features_spatial_fire.csv"
+    / "features"
+    / "features_prism.csv"
 )
 
-_SPATIAL_FIRE_DEPENDENCIES = {
+_PRISM_DEPENDENCIES = {
     "policy_geocoded": LOCAL_DATA_ROOT / "final" / "policy_geocoded.csv",
     "prism_january_tmean": PRISM_JAN_TMEAN_PATH,
     "prism_code": PROJECT_ROOT / "src" / "spatial" / "prism.py",
@@ -39,11 +39,11 @@ _SPATIAL_FIRE_DEPENDENCIES = {
 }
 
 
-def task_feature_spatial_fire(
-    dependencies=_SPATIAL_FIRE_DEPENDENCIES,
-    produces=SPATIAL_FIRE_PATH,
+def task_feature_prism(
+    dependencies=_PRISM_DEPENDENCIES,
+    produces=PRISM_FEATURE_PATH,
 ) -> None:
-    """Sample prepared fire spatial sources and write one feature table."""
+    """Sample prepared PRISM raster and write one feature table."""
     sources = [
         {
             "type": "raster",
