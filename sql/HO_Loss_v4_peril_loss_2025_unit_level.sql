@@ -75,6 +75,10 @@ ct_fixed AS (
 ct_coverage AS (
     SELECT
         MAX(coverage_type) AS coverage_type,
+        CASE WHEN MIN(TRIM(catastrophe_description)) =
+                  MAX(TRIM(catastrophe_description))
+             THEN MAX(TRIM(catastrophe_description))
+        END AS catastrophe_description,
         claim_source,
         claim_number
     FROM clmuser.claim_transactions
@@ -329,7 +333,7 @@ select
                 and (dh.policy_form is null or dh.policy_form not in (4,6))
          and  abs(sum(dl.loss_reserve)) + abs(sum(dl.alloc_expense_reserve)) + abs(sum(dl.unalloc_expense_reserve)) <> 0
                 then 'Water Weather'
-          when (regexp_instr(replace(upper(claim_desc),'GAS LEAK','xxx'), '(^|[^A-Z])LEAK', 1, 1) = 0 and regexp_instr(upper(claim_desc), '(^|[^A-Z])WATER' , 1, 1) = 0
+          when ((regexp_instr(replace(upper(claim_desc),'GAS LEAK','xxx'), '(^|[^A-Z])LEAK', 1, 1) = 0 and regexp_instr(upper(claim_desc), '(^|[^A-Z])WATER' , 1, 1) = 0
                 and (regexp_instr(replace(upper(claim_desc), 'WINDOW', 'xxx'), '(^|[^A-Z])WIND', 1, 1) 
                 +instr(upper(claim_desc), 'STORM' , 1, 1)  > 0))
                 or instr(upper(claim_desc), 'TORNADO', 1, 1) >0 
@@ -347,7 +351,7 @@ select
                  instr(upper(claim_desc), 'WEIGHT OF SNOW' , 1, 1) > 0 )
                   and col.storm_flag > 0) 
                 or ((--same conditions but check for the word 'storm' this thime instead of storm flag.
-                 regexp_instr(replace(upper(claim_desc),'BLEW UP','xxx'),'(^|[^A-Z])BLEW' , 1, 1) + regexp_instr(replace(upper(claim_desc),'BLOW UP','xxx'),'(^|[^A-Z])BLOW' , 1, 1) + instr(upper(claim_desc), 'FLEW' , 1, 1) + instr(upper(claim_desc), 'BLOWN' , 1, 1) + instr(upper(claim_desc), 'BLOW DOWN' , 1, 1) + regexp_instr(upper(claim_desc), '(^|[^A-Z])ROOF' , 1, 1) + instr(upper(claim_desc), 'TREE' , 1, 1) +instr(upper(claim_desc), 'HURRICANE' , 1, 1) +instr(upper(claim_desc), 'BLIZZARD' , 1, 1) +regexp_instr(upper(claim_desc), '(^|[^A-Z])HAIL' , 1, 1) +instr(upper(claim_desc), 'WEIGHT OF SNOW' , 1, 1) > 0 )and instr(upper(claim_desc), 'STORM' , 1, 1) > 0) 
+                 regexp_instr(replace(upper(claim_desc),'BLEW UP','xxx'),'(^|[^A-Z])BLEW' , 1, 1) + regexp_instr(replace(upper(claim_desc),'BLOW UP','xxx'),'(^|[^A-Z])BLOW' , 1, 1) + instr(upper(claim_desc), 'FLEW' , 1, 1) + instr(upper(claim_desc), 'BLOWN' , 1, 1) + instr(upper(claim_desc), 'BLOW DOWN' , 1, 1) + regexp_instr(upper(claim_desc), '(^|[^A-Z])ROOF' , 1, 1) + instr(upper(claim_desc), 'TREE' , 1, 1) +instr(upper(claim_desc), 'HURRICANE' , 1, 1) +instr(upper(claim_desc), 'BLIZZARD' , 1, 1) +regexp_instr(upper(claim_desc), '(^|[^A-Z])HAIL' , 1, 1) +instr(upper(claim_desc), 'WEIGHT OF SNOW' , 1, 1) > 0 )and instr(upper(claim_desc), 'STORM' , 1, 1) > 0)) 
                 and (dh.policy_form is null or dh.policy_form not in (4,6))
          and  abs(sum(dl.loss_reserve)) + abs(sum(dl.alloc_expense_reserve)) + abs(sum(dl.unalloc_expense_reserve)) <> 0
          and col.FIRE_FLAG=0
@@ -505,7 +509,8 @@ select
           col.storm_flag,
           col.liability_flag,
           col.PURE_LIABILITY_FLAG,
-          decode(coalesce(dh.DIC_APPLIED,'0'),'C',1,0) as DIC_flag
+          decode(coalesce(dh.DIC_APPLIED,'0'),'C',1,0) as DIC_flag,
+          MAX(ct.catastrophe_description) AS CATASTROPHE_DESCRIPTION
           
           
 from clmuser.claim_info cl

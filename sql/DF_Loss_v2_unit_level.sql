@@ -64,6 +64,10 @@ ct_fixed AS (
 ct_coverage AS (
     SELECT
         MAX(coverage_type) AS coverage_type,
+        CASE WHEN MIN(TRIM(catastrophe_description)) =
+                  MAX(TRIM(catastrophe_description))
+             THEN MAX(TRIM(catastrophe_description))
+        END AS catastrophe_description,
         claim_source,
         claim_number
     FROM clmuser.claim_transactions
@@ -454,7 +458,8 @@ select
           col.storm_flag,
           col.liability_flag,
           col.PURE_LIABILITY_FLAG,
-          decode(coalesce(ddf.DIC_APPLIED,'0'),'C',1,0) DIC_FLAG
+          decode(coalesce(ddf.DIC_APPLIED,'0'),'C',1,0) DIC_FLAG,
+          MAX(ct.catastrophe_description) AS CATASTROPHE_DESCRIPTION
 from clmuser.claim_info cl
     cross join params p  -- uses the fixed 31-Dec-2025 11:59:59 PM valuation date from the params CTE
     join dec_policy@echo.world dp on cl.dec_policy = dp.dec_policy
