@@ -12,4 +12,5 @@ LOCAL_DATA_ROOT = Path(
 PERIL_FEATURES = {
     "fire": ["census", "prism", "tree"],
     "storm": ["census", "hrrr", "tree"],
+    "theft": ["census", "crime_census", "crime_jurisdiction", "crime_neighborhood"],
 }

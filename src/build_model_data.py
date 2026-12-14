@@ -107,7 +107,7 @@ def merge_with_diagnostics(
         f"({len(matched_right_keys) / len(right_keys):.2%})"
     )
 
-    return joined.drop(columns="_join")
+    return joined.drop(columns="_join").copy()
 
 
 def save_claim_plots(

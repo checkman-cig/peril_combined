@@ -1,7 +1,7 @@
 """Build FBI theft geographic features (Stages 1-3).
 Run from the project root:
-    python scripts/external_data/build_fbi_theft_data.py
-    python scripts/external_data/build_fbi_theft_data.py --refresh
+    python scripts/external_data/build_fbi_crime_data.py
+    python scripts/external_data/build_fbi_crime_data.py --refresh
 Archives are downloaded into memory only when refreshing.
 """
 from pathlib import Path
@@ -22,14 +22,14 @@ STATES = {'AZ', 'CA', 'NV', 'OR', 'WA'}
 FIPS = ['04', '06', '32', '41', '53']
 STATE_BYTES = {s.encode() for s in STATES}
 ENDPOINT = 'https://cde.ucr.cjis.gov/LATEST/s3/signedurl'
-OUT = LOCAL_DATA_ROOT / 'interim' / 'theft'
+OUT = LOCAL_DATA_ROOT / 'raw' / 'crime' / 'fbi'
 SUPP_COLS = ['robbery', 'burglary', 'residential_burglary', 'larceny', 'theft_from_building']
 NIBRS_COLS = ['vandalism', 'residential_vandalism', 'residential_theft', 'residential_theft_from_building']
 NEGATIVE = dict(zip('}JKLMNOPQR', '0123456789'))
 
 
 def build_crosswalk():
-    path = LOCAL_DATA_ROOT / 'raw/theft/ICPSR_35158/DS0001/35158-0001-Data.txt'
+    path = LOCAL_DATA_ROOT / 'raw/crime/ICPSR_35158/DS0001/35158-0001-Data.txt'
     fields = {
         'fplace': (5, 10), 'state_fips': (10, 12), 'county_fips': (12, 15),
         'county_geoid': (15, 20), 'ori9': (20, 29), 'ori7': (29, 36),
@@ -203,7 +203,7 @@ def build_features():
         result = pd.concat(tables, axis=1).reset_index()
         assert result.shape[1] == 15 and result[key].is_unique
         assert result.iloc[:, 1:].ge(0).where(result.iloc[:, 1:].notna(), True).all().all()
-        result.to_parquet(OUT / f'fbi_theft_{level}.parquet', index=False)
+        result.to_parquet(OUT / f'fbi_crime_{level}.parquet', index=False)
         print(level, result.shape)
         print(result.isna().sum())
 
