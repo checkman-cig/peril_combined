@@ -93,6 +93,7 @@ def run(
 
     from src.claims import common as claims_common
     from src.claims import history as claims_history
+    from src.claims.classification import classify_claims
 
     print(
         f"[{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] "
@@ -124,6 +125,7 @@ def run(
     try:
         print("Loading peril_loss_unit tables...")
         df_peril_loss = claims_common.load_peril_loss_unit(claims_engine)
+        df_peril_loss = classify_claims(df_peril_loss)
 
         df_non_cig_loss = claims_history.load_non_cig_loss_history(
             policy_engine

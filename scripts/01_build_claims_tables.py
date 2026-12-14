@@ -136,9 +136,6 @@ def build_one_peril(df_peril_loss, config):
     category_module = category_modules[config["category_module"]]
     df_claims = category_module.assign_primary_loss_category(df_claims)
 
-    if config["category_module"] == "fire":
-        df_claims = fire_claims.exclude_wildfire_claims(df_claims)
-
     df_claims = claims_common.aggregate_to_policy_building_year(df_claims)
     
     df_claims = claims_common.align_output_columns(df_claims)
@@ -160,6 +157,7 @@ def run(
         sys.path.append(str(project_root))
 
     from src.claims import common as claims_common
+    from src.claims.classification import classify_claims
 
     if perils is None:
         perils = list(PERIL_CONFIGS.keys())
@@ -192,6 +190,7 @@ def run(
     try:
         print("Loading peril_loss_unit tables once...")
         df_peril_loss = claims_common.load_peril_loss_unit(claims_engine)
+        df_peril_loss = classify_claims(df_peril_loss)
 
         for peril in perils:
             config = PERIL_CONFIGS[peril]

@@ -32,12 +32,6 @@ def assign_primary_loss_category(df):
         df_claims.loc[m, "primary_loss_category"] = category
         assigned.loc[m] = True
 
-    wildfire = has(
-        r"\b(?:wild\s*fire|wildfire|wildland|brush fire|grass fire|forest fire|vegetation fire|"
-        r"cal\s*fire|camp fire|bobcat fire|kincade fire|glass fire|dixie fire|czu|lightning complex|"
-        r"holy fire|evacuat\w*|smoke and ash|ash(?:es)? damage|ash/soot|soot/ash)\b"
-    )
-
     kitchen = has(
         r"\b(?:kitchen|stove|oven|range|cook(?:ing)?|grease|frying|pan|pot|microwave|"
         r"toaster|air fryer|dishwasher|hot butter)\b"
@@ -142,7 +136,6 @@ def assign_primary_loss_category(df):
         | desc.eq("fire")
     )
 
-    assign_category("Wildfire / vegetation / smoke-ash exposure", wildfire)
     assign_category("Kitchen / cooking", kitchen)
     assign_category("Garage / outbuilding / vehicle fire", garage_vehicle_outbuilding)
     assign_category("Heating / chimney / fireplace", heating)

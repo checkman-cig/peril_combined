@@ -123,17 +123,10 @@ def require_columns(df, cols, label="dataframe"):
 
 
 def filter_claims_by_iso_peril(df, iso_perils):
-    """Keep all rows for claims that ever have one of the selected iso_perils."""
-    require_columns(df, ["claim_nbr", "iso_peril"], "peril_loss_unit")
+    """Select complete classified claims by their authoritative primary ISO."""
+    require_columns(df, ["claim_nbr", "iso_peril", "iso_peril_original"], "classified peril_loss_unit")
 
-    iso_perils = list(iso_perils)
-
-    claim_nbrs = df.loc[
-        df["iso_peril"].isin(iso_perils),
-        "claim_nbr",
-    ].dropna().unique()
-
-    return df.loc[df["claim_nbr"].isin(claim_nbrs)].copy()
+    return df.loc[df["iso_peril"].isin(list(iso_perils))].copy()
 
 
 def aggregate_to_claim_level(df, iso_peril_group, iso_perils):

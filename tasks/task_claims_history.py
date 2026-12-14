@@ -16,8 +16,9 @@ from src.config import LOCAL_DATA_ROOT
 _DEPENDENCIES = {
     "runner": PROJECT_ROOT / "scripts" / "01_build_claims_history.py",
     "common": PROJECT_ROOT / "src" / "claims" / "common.py",
+    "classification": PROJECT_ROOT / "src" / "claims" / "classification.py",
+    "iso_replay": PROJECT_ROOT / "src" / "claims" / "_iso_replay.py",
     "history": PROJECT_ROOT / "src" / "claims" / "history.py",
-    "fire": PROJECT_ROOT / "src" / "claims" / "fire.py",
     "policy_year": LOCAL_DATA_ROOT / "final" / "policy_year.csv",
 }
 

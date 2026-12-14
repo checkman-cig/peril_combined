@@ -135,8 +135,7 @@ def build_claim_history(
     df_policy_year,
     claim_history_years=100,
 ):
-    """Build prior-claim history for every policy-building-year row."""
-    from src.claims import fire as fire_claims
+    """Build prior-claim history from classified financial rows."""
 
     df = clean_peril_loss_unit(df_peril_loss)
 
@@ -149,6 +148,7 @@ def build_claim_history(
             "date_of_loss",
             "catastrophe",
             "iso_peril",
+            "iso_peril_original",
             "claim_desc",
         ],
         "peril_loss_unit",
@@ -180,15 +180,7 @@ def build_claim_history(
         EXTERNAL_HAZARD_HISTORY_ISO_PERILS
     )
 
-    df["wildfire_fire"] = False
-    fire_mask = df["iso_peril"].eq("Fire")
-    if fire_mask.any():
-        df_fire = fire_claims.assign_primary_loss_category(df.loc[fire_mask])
-        df.loc[fire_mask, "wildfire_fire"] = (
-            df_fire["primary_loss_category"]
-            .eq(fire_claims.WILDFIRE_CATEGORY)
-            .to_numpy()
-        )
+    df["wildfire_fire"] = df["iso_peril"].eq("Wildfire")
 
     claim_keys = [
         "claim_nbr",
