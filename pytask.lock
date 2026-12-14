@@ -133,6 +133,30 @@ state = "95b738beeaa07be702a150fa0a79a31993bcd8ddae794bf84612e6f834b9aefe"
 "C:/Users/checkman/Documents/projects/peril_combined/data/final/claims_storm.csv" = "b5d36c2ea0c56d3e4b4aa1199a7757d94b85fb48243b4bfdb22079d19e35c99b"
 
 [[task]]
+id = "tasks/task_claims_tables.py::task_claims_tables[theft]"
+state = "0a04273ee70e0509efcb413c8be4e0b0ead17952d50f0f839f374f80bade356b"
+
+[task.depends_on]
+"scripts/01_build_claims_tables.py" = "bc02c71ce65d234916c73e9ad85c94ae53f4bb35385c6ee76b9b198ba04e367c"
+"src/claims/common.py" = "5082a759a342b131ee78a73462e2af8db7110294fe84bc969f21593733180486"
+"tasks/task_claims_tables.py::task_claims_tables[theft]::peril" = "0"
+
+[task.produces]
+"C:/Users/checkman/Documents/projects/peril_combined/data/final/claims_theft.csv" = "548a87faa28b5f5532644d2cf7d0668ce10f7b2366c293e2557132154430866e"
+
+[[task]]
+id = "tasks/task_crime_crosswalk.py::task_crime_crosswalk"
+state = "98c26490a0d88e03bfa63e362e8dbec5642ec22aaf05538cf37f579278b6ec10"
+
+[task.depends_on]
+"C:/Users/checkman/Documents/projects/peril_combined/data/final/policy_geocoded.csv" = "824c17cf8e2b71fafd023e80a57b0b9c209f5492e4b856116a5d777b7ec547e8"
+"C:/Users/checkman/Documents/projects/peril_combined/data/raw/crime/crime_features_bundle/crime_features.gpkg" = "84994bfa3ae80f3f67925e70b5f98229f52640c94c900dd182f3296b2b071f1c"
+"src/crime/build_crime_crosswalk.py" = "a9dff38c02e597cda2ef3eafdde79fa60ed64fe39e77a0871bbe3f123709e452"
+
+[task.produces]
+"C:/Users/checkman/Documents/projects/peril_combined/data/interim/crosswalks/location_crime_crosswalk.csv" = "d2c22e5001568561342feca8dc01d515385f659eaa9e1b44062ea9dfd1153a21"
+
+[[task]]
 id = "tasks/task_feature_census.py::task_census_assign_tracts"
 state = "17d790f8861b28c1de1173d42783e4b41cfa540685f0937e9aa2226a71295e60"
 
@@ -175,6 +199,43 @@ state = "7ce74cf60de47a07cc1be6c6c3e12887e61eabd148229c90000262bbbaf99aa1"
 
 [task.produces]
 "C:/Users/checkman/Documents/projects/peril_combined/data/final/features/features_census.csv" = "c10de51a666d03ac6a731ff0de0bbd3c14e4945aa426c6e848730af924b0cfb9"
+
+[[task]]
+id = "tasks/task_feature_crime_census.py::task_feature_crime_census"
+state = "5db7b99874c842a8376c66decffc727ed84d0d62a882bf2d556e14b2af2000d1"
+
+[task.depends_on]
+"C:/Users/checkman/Documents/projects/peril_combined/data/interim/crosswalks/location_crosswalk.csv" = "ee7fa3edacf7bb12d3c0648b35dece6c03289e59459eb9ba0a47ab13b8cf57a3"
+"C:/Users/checkman/Documents/projects/peril_combined/data/raw/crime/fbi/fbi_crime_county.parquet" = "44177b155801eb309e62eb5e76925fa551a65f36786e7511a7653bdbce0ac9ec"
+"C:/Users/checkman/Documents/projects/peril_combined/data/raw/crime/fbi/fbi_crime_place.parquet" = "4982868d34d3368e8813b21e10405c0aaf85b0032d115e71c8ad843dba4c22d9"
+"src/crime/build_crime_census.py" = "cc19c68f2b738f7e30b6daacbbfc5989452a8452ea6a8286b4a8f4e2ef7774e7"
+
+[task.produces]
+"C:/Users/checkman/Documents/projects/peril_combined/data/final/features/features_crime_census.csv" = "c4968532e0a674a9a4d25d928aa3e07ad2951d88efdc6bbccbd015df729cf0a4"
+
+[[task]]
+id = "tasks/task_feature_crime_jurisdiction.py::task_feature_crime_jurisdiction"
+state = "6390dc0dfcc36aea0377e6ada336b2a4d76ca0eb82652e5438482331c4dbc326"
+
+[task.depends_on]
+"C:/Users/checkman/Documents/projects/peril_combined/data/interim/crosswalks/location_crime_crosswalk.csv" = "d2c22e5001568561342feca8dc01d515385f659eaa9e1b44062ea9dfd1153a21"
+"C:/Users/checkman/Documents/projects/peril_combined/data/raw/crime/crime_features_bundle/v1_crime_rates.parquet" = "499a7a9ab816133e1cd01ab5b0384d19ae543c3d59d140ad1238e8d0409599f4"
+"src/crime/build_crime_jurisdiction.py" = "540e7cd558c93a6bee9844c7dd7ee586e0fdae013effb916abdf70839d1ff599"
+
+[task.produces]
+"C:/Users/checkman/Documents/projects/peril_combined/data/final/features/features_crime_jurisdiction.csv" = "1bd792c2ee3f8f51d32f2eca1a47d120a3ec3b06c5f5d794f547eef4bfe57793"
+
+[[task]]
+id = "tasks/task_feature_crime_neighborhood.py::task_feature_crime_neighborhood"
+state = "f219aa079accb08fabb8c8585f5b79ef04344ee45a68e0b70a097bb74be0da01"
+
+[task.depends_on]
+"C:/Users/checkman/Documents/projects/peril_combined/data/interim/crosswalks/location_crime_crosswalk.csv" = "d2c22e5001568561342feca8dc01d515385f659eaa9e1b44062ea9dfd1153a21"
+"C:/Users/checkman/Documents/projects/peril_combined/data/raw/crime/crime_features_bundle/v2_tract_index.parquet" = "6dd5fdacbd1bd1076a6e99f82328ccfe05cb07bb909cdeabf939151db067038d"
+"src/crime/build_crime_neighborhood.py" = "26f73b928ef48b100e2b192ee5706ea4b8ef07f381c0e034c8e0e5f5a0309a8c"
+
+[task.produces]
+"C:/Users/checkman/Documents/projects/peril_combined/data/final/features/features_crime_neighborhood.csv" = "b4b7aff9c638bc5be634c3b0e8dcfc9966df68593ff8c35dab96bf0e51fbb78d"
 
 [[task]]
 id = "tasks/task_feature_hrrr.py::task_feature_hrrr"
@@ -360,6 +421,30 @@ state = "f79f49362039dd14ef004cd015f5755abcd3ad569593680540243378da83e9bf"
 "C:/Users/checkman/Documents/projects/peril_combined/data/output/peril_storm/df_model_storm.parquet" = "c7fd66c66773013ce6dc89e7ab8177cf83335533ab8a287c8a00c996940ad817"
 "C:/Users/checkman/Documents/projects/peril_combined/data/output/peril_storm/plots/claims_by_year.png" = "aec9fbadc86d8420af1ad3afc922ff0cf962d1e47a3be92ec68df7db8f869826"
 "C:/Users/checkman/Documents/projects/peril_combined/data/output/peril_storm/plots/loss_incurred_by_year.png" = "881fdb7c19d0853cdb1e62edaf613277392f1bafdd5b1ff690f4551831e12637"
+
+[[task]]
+id = "tasks/task_model_data.py::task_model_data[theft]"
+state = "f79f49362039dd14ef004cd015f5755abcd3ad569593680540243378da83e9bf"
+
+[task.depends_on]
+"C:/Users/checkman/Documents/projects/peril_combined/data/final/claims_history.csv" = "a755d508740cae24223907a549793dd1ee25016773f23e94f78552bff2f61d67"
+"C:/Users/checkman/Documents/projects/peril_combined/data/final/claims_theft.csv" = "548a87faa28b5f5532644d2cf7d0668ce10f7b2366c293e2557132154430866e"
+"C:/Users/checkman/Documents/projects/peril_combined/data/final/features/features_census.csv" = "c10de51a666d03ac6a731ff0de0bbd3c14e4945aa426c6e848730af924b0cfb9"
+"C:/Users/checkman/Documents/projects/peril_combined/data/final/features/features_crime_census.csv" = "c4968532e0a674a9a4d25d928aa3e07ad2951d88efdc6bbccbd015df729cf0a4"
+"C:/Users/checkman/Documents/projects/peril_combined/data/final/features/features_crime_jurisdiction.csv" = "1bd792c2ee3f8f51d32f2eca1a47d120a3ec3b06c5f5d794f547eef4bfe57793"
+"C:/Users/checkman/Documents/projects/peril_combined/data/final/features/features_crime_neighborhood.csv" = "b4b7aff9c638bc5be634c3b0e8dcfc9966df68593ff8c35dab96bf0e51fbb78d"
+"C:/Users/checkman/Documents/projects/peril_combined/data/final/policy_geocoded.csv" = "824c17cf8e2b71fafd023e80a57b0b9c209f5492e4b856116a5d777b7ec547e8"
+"C:/Users/checkman/Documents/projects/peril_combined/data/final/policy_location.csv" = "c16014d450c7c541bc0f27eda2a7392e56987a61533fc08293ae0f0b8c92702d"
+"C:/Users/checkman/Documents/projects/peril_combined/data/final/policy_year.csv" = "51b42f2eb11474a05ee51b2e2e3065512da11ed5d725bd0e0d4969649b680d6c"
+"scripts/03_build_model_data.py" = "dee3f746fe6a473d12f518dbc391aba4ff0170b3d1c89ac129d3eb1a94baff2a"
+"src/build_model_data.py" = "d5f2dddc5bfe3f0ffbfb8ac9cce74ab2365ead456354e8646e204d4c360bc1b0"
+"src/config.py" = "a5379e6166db9ed896e4a0fd043a123746f2473161e2557bc48e24fa963f151f"
+"tasks/task_model_data.py::task_model_data[theft]::peril" = "0"
+
+[task.produces]
+"C:/Users/checkman/Documents/projects/peril_combined/data/output/peril_theft/df_model_theft.parquet" = "40c2697e22fe1508442adcb7ebcef399b1bfab2b86e7125a5d0d9264d6e5a1b3"
+"C:/Users/checkman/Documents/projects/peril_combined/data/output/peril_theft/plots/claims_by_year.png" = "13e053c23bf7b65769f8d285be58b3a4a0c90926816a6b1b1e6d34146916ec03"
+"C:/Users/checkman/Documents/projects/peril_combined/data/output/peril_theft/plots/loss_incurred_by_year.png" = "dc5dab8df6afdbabe920b7c02eaec56792823d0914b2cb6d3452da498ba09267"
 
 [[task]]
 id = "tasks/task_policy.py::task_policy_tables"
