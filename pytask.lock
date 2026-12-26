@@ -106,31 +106,36 @@ state = "86f4cbbd0c52f7aaba6517022e3b7adde79aec10d33329c09098456bb303df89"
 
 [[task]]
 id = "tasks/task_claims_history.py::task_claims_history"
-state = "68f281581e7a2bfae33aaf46b3035e9fb1f259ff9cc797a4f2ebe876111f34dc"
+state = "9909bba365b5c668a58113724391ca40730e3148618489e28cf92b83a2f78984"
 
 [task.depends_on]
 "C:/Users/checkman/Documents/projects/peril_combined/data/final/policy_year.csv" = "51b42f2eb11474a05ee51b2e2e3065512da11ed5d725bd0e0d4969649b680d6c"
-"scripts/01_build_claims_history.py" = "d85faef1e2519f6867fe10a2b786d057dc240f89b82ca0148208429bf01801b0"
-"src/claims/common.py" = "5082a759a342b131ee78a73462e2af8db7110294fe84bc969f21593733180486"
-"src/claims/fire.py" = "79e6f751e84c658e5ddb51cf4c5f67c90810cd0ab37c616d4e773318393f3503"
-"src/claims/history.py" = "7f659e4160a5e7c2622289b941d6c724581f6ab92655c2ac17cfa5d6e83ed138"
+"C:/Users/checkman/Documents/projects/peril_combined/data/interim/claims/peril_loss_unit_classified.parquet" = "eadd8d531f69d8d56eed7dc7e3b28cd6b35b15223873755b79660c96053d6acf"
+"scripts/01_build_claims_history.py" = "7bf8354adb50edae9a41823ee258728a315564ec6821a7ca4111fbf5f38ecc0a"
+"src/claims/common.py" = "70e0a06410351f99477463aa8f25934ac244907e4dcf19591f22f61520819309"
+"src/claims/history.py" = "63cadc2052835427c76c3889dd4115f4a72d2259dbb797ee0c15b1ef6100a0e0"
+"src/config.py" = "0b5fe9edfc00ac789a17775355a006d760569057aa207b32c08134007ac3cf59"
 
 [task.produces]
-"C:/Users/checkman/Documents/projects/peril_combined/data/final/claims_history.csv" = "a755d508740cae24223907a549793dd1ee25016773f23e94f78552bff2f61d67"
+"C:/Users/checkman/Documents/projects/peril_combined/data/final/claims_history.csv" = "267b758412b69a3cc01b3f053c4dfee8498b65a6279a43266fe68c16cea2bbd1"
 
 [[task]]
 id = "tasks/task_claims_tables.py::task_claims_tables"
-state = "95b738beeaa07be702a150fa0a79a31993bcd8ddae794bf84612e6f834b9aefe"
+state = "03288b838019dce86329d5224a1aa3d272fe87ad9a92f114efb35ebed9dcadb5"
 
 [task.depends_on]
-"scripts/01_build_claims_tables.py" = "5eceb246c4ffda17850eecd356073196c7858ad21c03cb8b07e92e1aa071852c"
-"src/claims/common.py" = "5082a759a342b131ee78a73462e2af8db7110294fe84bc969f21593733180486"
-"src/claims/fire.py" = "79e6f751e84c658e5ddb51cf4c5f67c90810cd0ab37c616d4e773318393f3503"
-"src/claims/storm.py" = "bd03afd0d553c0ff03d91adb6abe81b3077cf1c5b2a26f6a9454bb472d87f6c9"
+"C:/Users/checkman/Documents/projects/peril_combined/data/interim/claims/peril_loss_unit_classified.parquet" = "eadd8d531f69d8d56eed7dc7e3b28cd6b35b15223873755b79660c96053d6acf"
+"scripts/01_build_claims_tables.py" = "cf0ddd1cc03641475a3f91f08d03184707ca4b4010c7c6d5bca56c7ae5d47019"
+"src/claims/common.py" = "70e0a06410351f99477463aa8f25934ac244907e4dcf19591f22f61520819309"
+"src/config.py" = "0b5fe9edfc00ac789a17775355a006d760569057aa207b32c08134007ac3cf59"
 
 [task.produces]
-"C:/Users/checkman/Documents/projects/peril_combined/data/final/claims_fire.csv" = "a6ad63cd19947b7e32c05f0c2cf29619cac17da23a09340b43532d2fa30f2e87"
-"C:/Users/checkman/Documents/projects/peril_combined/data/final/claims_storm.csv" = "b5d36c2ea0c56d3e4b4aa1199a7757d94b85fb48243b4bfdb22079d19e35c99b"
+"C:/Users/checkman/Documents/projects/peril_combined/data/final/claims_fire.csv" = "271ed606aade37254568d5d1d4eb6bb1950260e245230e1c2b0475ea6193c369"
+"C:/Users/checkman/Documents/projects/peril_combined/data/final/claims_liability.csv" = "ff9bb4bb4b188324a2932d2a4da7aae2aa7797dc945ca140d162b98d9d8cbef3"
+"C:/Users/checkman/Documents/projects/peril_combined/data/final/claims_mechanical_water.csv" = "7fcb36a35a214788f223c3758a41731a74ce17639c17b5ac79e004f1a2592863"
+"C:/Users/checkman/Documents/projects/peril_combined/data/final/claims_storm.csv" = "64ff0de1701ed53404885c368c320aec24475327ddd5b287c2b5f0816678bc2d"
+"C:/Users/checkman/Documents/projects/peril_combined/data/final/claims_theft.csv" = "f33dab285259f9662b501cb56c93cba64bfd158352334a7f3f02384d7d9029b1"
+"C:/Users/checkman/Documents/projects/peril_combined/data/final/claims_wildfire.csv" = "71f33911ee57091baa885cc682f756f68a84a255cc07b8c42cafa09e6fc533fe"
 
 [[task]]
 id = "tasks/task_claims_tables.py::task_claims_tables[theft]"
@@ -143,6 +148,19 @@ state = "0a04273ee70e0509efcb413c8be4e0b0ead17952d50f0f839f374f80bade356b"
 
 [task.produces]
 "C:/Users/checkman/Documents/projects/peril_combined/data/final/claims_theft.csv" = "548a87faa28b5f5532644d2cf7d0668ce10f7b2366c293e2557132154430866e"
+
+[[task]]
+id = "tasks/task_classified_claims.py::task_classified_claims"
+state = "f5eb56235bb0a727136199eb9cb0268489b22bd8fed0a3248665a47a20730da1"
+
+[task.depends_on]
+"scripts/01_build_classified_claims.py" = "6fd2d41c5ab08746809c81fe7e391b40359cf0fcd4e70cef2764886d569f38b0"
+"src/claims/_iso_replay.py" = "5e77f4efc2bf9cd7e9b4f354b11f2828dfd35d9ae183e3f5d64168dd13293ecf"
+"src/claims/classification.py" = "4be0b857f560eccbc83d290147cb7883bd30f6104c73b6ce9fa2eb24a319093f"
+"src/claims/common.py" = "70e0a06410351f99477463aa8f25934ac244907e4dcf19591f22f61520819309"
+
+[task.produces]
+"C:/Users/checkman/Documents/projects/peril_combined/data/interim/claims/peril_loss_unit_classified.parquet" = "eadd8d531f69d8d56eed7dc7e3b28cd6b35b15223873755b79660c96053d6acf"
 
 [[task]]
 id = "tasks/task_crime_crosswalk.py::task_crime_crosswalk"
@@ -381,8 +399,8 @@ id = "tasks/task_model_data.py::task_model_data[fire]"
 state = "f79f49362039dd14ef004cd015f5755abcd3ad569593680540243378da83e9bf"
 
 [task.depends_on]
-"C:/Users/checkman/Documents/projects/peril_combined/data/final/claims_fire.csv" = "a6ad63cd19947b7e32c05f0c2cf29619cac17da23a09340b43532d2fa30f2e87"
-"C:/Users/checkman/Documents/projects/peril_combined/data/final/claims_history.csv" = "a755d508740cae24223907a549793dd1ee25016773f23e94f78552bff2f61d67"
+"C:/Users/checkman/Documents/projects/peril_combined/data/final/claims_fire.csv" = "271ed606aade37254568d5d1d4eb6bb1950260e245230e1c2b0475ea6193c369"
+"C:/Users/checkman/Documents/projects/peril_combined/data/final/claims_history.csv" = "267b758412b69a3cc01b3f053c4dfee8498b65a6279a43266fe68c16cea2bbd1"
 "C:/Users/checkman/Documents/projects/peril_combined/data/final/features/features_census.csv" = "c10de51a666d03ac6a731ff0de0bbd3c14e4945aa426c6e848730af924b0cfb9"
 "C:/Users/checkman/Documents/projects/peril_combined/data/final/features/features_prism.csv" = "e7c5a3be619138ea4a6e3fd82ed6f241e157a1e35e4f73c85e5c8c15e52d67a5"
 "C:/Users/checkman/Documents/projects/peril_combined/data/final/features/features_tree.csv" = "bfbd91c2929564cebdcdcd2ff83fc82838b0f1464d76ecef6cdcd301fa4cfeb3"
@@ -390,22 +408,22 @@ state = "f79f49362039dd14ef004cd015f5755abcd3ad569593680540243378da83e9bf"
 "C:/Users/checkman/Documents/projects/peril_combined/data/final/policy_location.csv" = "c16014d450c7c541bc0f27eda2a7392e56987a61533fc08293ae0f0b8c92702d"
 "C:/Users/checkman/Documents/projects/peril_combined/data/final/policy_year.csv" = "51b42f2eb11474a05ee51b2e2e3065512da11ed5d725bd0e0d4969649b680d6c"
 "scripts/03_build_model_data.py" = "dee3f746fe6a473d12f518dbc391aba4ff0170b3d1c89ac129d3eb1a94baff2a"
-"src/build_model_data.py" = "d5f2dddc5bfe3f0ffbfb8ac9cce74ab2365ead456354e8646e204d4c360bc1b0"
-"src/config.py" = "0acf5ecde74857b4b49eac9608db684957c43ee4a8c13038e0d72fa3ca5dceeb"
+"src/build_model_data.py" = "1628068ba9b644eb7bdeee35668ac64d6ff6995c7b09018c6fd5ae14c46db8ff"
+"src/config.py" = "0b5fe9edfc00ac789a17775355a006d760569057aa207b32c08134007ac3cf59"
 "tasks/task_model_data.py::task_model_data[fire]::peril" = "0"
 
 [task.produces]
-"C:/Users/checkman/Documents/projects/peril_combined/data/output/peril_fire/df_model_fire.parquet" = "93f81181fcfe178742acf20746e87c43c476d202d841b8689ac7ca0770679d95"
-"C:/Users/checkman/Documents/projects/peril_combined/data/output/peril_fire/plots/claims_by_year.png" = "d0bdb65222f29385c51b9e5f198ce02071fe7161da3c85c8b1f574039a6a4d32"
-"C:/Users/checkman/Documents/projects/peril_combined/data/output/peril_fire/plots/loss_incurred_by_year.png" = "60049e1a42cd64afbcba12105f1d5a25619174e11f81a580de90d6fdc7836edd"
+"C:/Users/checkman/Documents/projects/peril_combined/data/output/peril_fire/df_model_fire.parquet" = "26f7125836329434be1657e94f506b0cbedaad1fcef5c00b0dbb6b736927d708"
+"C:/Users/checkman/Documents/projects/peril_combined/data/output/peril_fire/plots/claims_by_year.png" = "13e4c9bceb2028d6c6f1019cee8e80d8d1a7310a67bb03d8b2ac4cb6662a8dfc"
+"C:/Users/checkman/Documents/projects/peril_combined/data/output/peril_fire/plots/loss_incurred_by_year.png" = "1681d1fafb77f97e260236d98249d540c7ba738d0d2be3a0115e18745d950ffe"
 
 [[task]]
 id = "tasks/task_model_data.py::task_model_data[storm]"
 state = "f79f49362039dd14ef004cd015f5755abcd3ad569593680540243378da83e9bf"
 
 [task.depends_on]
-"C:/Users/checkman/Documents/projects/peril_combined/data/final/claims_history.csv" = "a755d508740cae24223907a549793dd1ee25016773f23e94f78552bff2f61d67"
-"C:/Users/checkman/Documents/projects/peril_combined/data/final/claims_storm.csv" = "b5d36c2ea0c56d3e4b4aa1199a7757d94b85fb48243b4bfdb22079d19e35c99b"
+"C:/Users/checkman/Documents/projects/peril_combined/data/final/claims_history.csv" = "267b758412b69a3cc01b3f053c4dfee8498b65a6279a43266fe68c16cea2bbd1"
+"C:/Users/checkman/Documents/projects/peril_combined/data/final/claims_storm.csv" = "64ff0de1701ed53404885c368c320aec24475327ddd5b287c2b5f0816678bc2d"
 "C:/Users/checkman/Documents/projects/peril_combined/data/final/features/features_census.csv" = "c10de51a666d03ac6a731ff0de0bbd3c14e4945aa426c6e848730af924b0cfb9"
 "C:/Users/checkman/Documents/projects/peril_combined/data/final/features/features_hrrr.csv" = "d1533a7a3f009d517ad97d760c8dffc5417c44c01545b03127ff8768343dca64"
 "C:/Users/checkman/Documents/projects/peril_combined/data/final/features/features_tree.csv" = "bfbd91c2929564cebdcdcd2ff83fc82838b0f1464d76ecef6cdcd301fa4cfeb3"
@@ -413,22 +431,22 @@ state = "f79f49362039dd14ef004cd015f5755abcd3ad569593680540243378da83e9bf"
 "C:/Users/checkman/Documents/projects/peril_combined/data/final/policy_location.csv" = "c16014d450c7c541bc0f27eda2a7392e56987a61533fc08293ae0f0b8c92702d"
 "C:/Users/checkman/Documents/projects/peril_combined/data/final/policy_year.csv" = "51b42f2eb11474a05ee51b2e2e3065512da11ed5d725bd0e0d4969649b680d6c"
 "scripts/03_build_model_data.py" = "dee3f746fe6a473d12f518dbc391aba4ff0170b3d1c89ac129d3eb1a94baff2a"
-"src/build_model_data.py" = "d5f2dddc5bfe3f0ffbfb8ac9cce74ab2365ead456354e8646e204d4c360bc1b0"
-"src/config.py" = "0acf5ecde74857b4b49eac9608db684957c43ee4a8c13038e0d72fa3ca5dceeb"
+"src/build_model_data.py" = "1628068ba9b644eb7bdeee35668ac64d6ff6995c7b09018c6fd5ae14c46db8ff"
+"src/config.py" = "0b5fe9edfc00ac789a17775355a006d760569057aa207b32c08134007ac3cf59"
 "tasks/task_model_data.py::task_model_data[storm]::peril" = "0"
 
 [task.produces]
-"C:/Users/checkman/Documents/projects/peril_combined/data/output/peril_storm/df_model_storm.parquet" = "c7fd66c66773013ce6dc89e7ab8177cf83335533ab8a287c8a00c996940ad817"
-"C:/Users/checkman/Documents/projects/peril_combined/data/output/peril_storm/plots/claims_by_year.png" = "aec9fbadc86d8420af1ad3afc922ff0cf962d1e47a3be92ec68df7db8f869826"
-"C:/Users/checkman/Documents/projects/peril_combined/data/output/peril_storm/plots/loss_incurred_by_year.png" = "881fdb7c19d0853cdb1e62edaf613277392f1bafdd5b1ff690f4551831e12637"
+"C:/Users/checkman/Documents/projects/peril_combined/data/output/peril_storm/df_model_storm.parquet" = "6394b755db1308595cac116621b3f5fb5d17bac00ecd3b5f96de0dddbd38dcdf"
+"C:/Users/checkman/Documents/projects/peril_combined/data/output/peril_storm/plots/claims_by_year.png" = "ad71617e3699811f9c75b71598b51cb7bbd05d2e0d2a2729f31e17141dcd0fc1"
+"C:/Users/checkman/Documents/projects/peril_combined/data/output/peril_storm/plots/loss_incurred_by_year.png" = "d0df563bb12d9b8f9dc803a663125704eb45e11529538b43fe28cc5f5b9e5905"
 
 [[task]]
 id = "tasks/task_model_data.py::task_model_data[theft]"
 state = "f79f49362039dd14ef004cd015f5755abcd3ad569593680540243378da83e9bf"
 
 [task.depends_on]
-"C:/Users/checkman/Documents/projects/peril_combined/data/final/claims_history.csv" = "a755d508740cae24223907a549793dd1ee25016773f23e94f78552bff2f61d67"
-"C:/Users/checkman/Documents/projects/peril_combined/data/final/claims_theft.csv" = "548a87faa28b5f5532644d2cf7d0668ce10f7b2366c293e2557132154430866e"
+"C:/Users/checkman/Documents/projects/peril_combined/data/final/claims_history.csv" = "267b758412b69a3cc01b3f053c4dfee8498b65a6279a43266fe68c16cea2bbd1"
+"C:/Users/checkman/Documents/projects/peril_combined/data/final/claims_theft.csv" = "f33dab285259f9662b501cb56c93cba64bfd158352334a7f3f02384d7d9029b1"
 "C:/Users/checkman/Documents/projects/peril_combined/data/final/features/features_census.csv" = "c10de51a666d03ac6a731ff0de0bbd3c14e4945aa426c6e848730af924b0cfb9"
 "C:/Users/checkman/Documents/projects/peril_combined/data/final/features/features_crime_census.csv" = "c4968532e0a674a9a4d25d928aa3e07ad2951d88efdc6bbccbd015df729cf0a4"
 "C:/Users/checkman/Documents/projects/peril_combined/data/final/features/features_crime_jurisdiction.csv" = "1bd792c2ee3f8f51d32f2eca1a47d120a3ec3b06c5f5d794f547eef4bfe57793"
@@ -437,14 +455,14 @@ state = "f79f49362039dd14ef004cd015f5755abcd3ad569593680540243378da83e9bf"
 "C:/Users/checkman/Documents/projects/peril_combined/data/final/policy_location.csv" = "c16014d450c7c541bc0f27eda2a7392e56987a61533fc08293ae0f0b8c92702d"
 "C:/Users/checkman/Documents/projects/peril_combined/data/final/policy_year.csv" = "51b42f2eb11474a05ee51b2e2e3065512da11ed5d725bd0e0d4969649b680d6c"
 "scripts/03_build_model_data.py" = "dee3f746fe6a473d12f518dbc391aba4ff0170b3d1c89ac129d3eb1a94baff2a"
-"src/build_model_data.py" = "d5f2dddc5bfe3f0ffbfb8ac9cce74ab2365ead456354e8646e204d4c360bc1b0"
-"src/config.py" = "a5379e6166db9ed896e4a0fd043a123746f2473161e2557bc48e24fa963f151f"
+"src/build_model_data.py" = "1628068ba9b644eb7bdeee35668ac64d6ff6995c7b09018c6fd5ae14c46db8ff"
+"src/config.py" = "0b5fe9edfc00ac789a17775355a006d760569057aa207b32c08134007ac3cf59"
 "tasks/task_model_data.py::task_model_data[theft]::peril" = "0"
 
 [task.produces]
-"C:/Users/checkman/Documents/projects/peril_combined/data/output/peril_theft/df_model_theft.parquet" = "40c2697e22fe1508442adcb7ebcef399b1bfab2b86e7125a5d0d9264d6e5a1b3"
-"C:/Users/checkman/Documents/projects/peril_combined/data/output/peril_theft/plots/claims_by_year.png" = "13e053c23bf7b65769f8d285be58b3a4a0c90926816a6b1b1e6d34146916ec03"
-"C:/Users/checkman/Documents/projects/peril_combined/data/output/peril_theft/plots/loss_incurred_by_year.png" = "dc5dab8df6afdbabe920b7c02eaec56792823d0914b2cb6d3452da498ba09267"
+"C:/Users/checkman/Documents/projects/peril_combined/data/output/peril_theft/df_model_theft.parquet" = "bb9cb360defcc932821472407b8abe9bf48e88490b4e044c02c475d4f5cae2b7"
+"C:/Users/checkman/Documents/projects/peril_combined/data/output/peril_theft/plots/claims_by_year.png" = "2970008922b4ea4f3747683bd73532beeef46296e9de38ed39e6b6f3b6fdd297"
+"C:/Users/checkman/Documents/projects/peril_combined/data/output/peril_theft/plots/loss_incurred_by_year.png" = "2dd1ce43228990ce4edf15e06f43542812893f522c2ccae629dbd2c154de0d93"
 
 [[task]]
 id = "tasks/task_policy.py::task_policy_tables"

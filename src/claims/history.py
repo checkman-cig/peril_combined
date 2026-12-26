@@ -535,13 +535,166 @@ def build_non_cig_claim_history(
     )
 
 
+def append_configured_claim_history(df_peril_loss, df_history):
+    """Append configured, positive-incurred histories with dual-date eligibility.
+
+    The supplied history frame is the existing, sorted policy-year scaffold
+    with its legacy predictors already calculated. Only new columns are added.
+    """
+    from src.claims import common as claims_common
+    from src.config import HISTORY_GROUPS, PERIL_CONFIGS
+
+    entity_keys = HISTORY_KEYS[:2]
+    claim_keys = ["claim_nbr", *entity_keys, "a_year"]
+    df = clean_peril_loss_unit(df_peril_loss)
+    require_columns(
+        df,
+        claim_keys + ["date_of_loss", "opening_qtr", "iso_peril",
+                      "iso_peril_original", "catastrophe", "loss_incurred"],
+        "classified peril_loss_unit",
+    )
+    df["opening_qtr"] = pd.to_datetime(df["opening_qtr"], errors="coerce")
+
+    # Secondary counts can be summed only over distinct base claim sets.
+    iso_perils = [
+        iso
+        for config in PERIL_CONFIGS.values()
+        for iso in config["iso_perils_included"]
+    ]
+    if len(iso_perils) != len(set(iso_perils)):
+        raise ValueError("Configured base history perils have overlapping ISO membership.")
+
+    base_events = {}
+    for group, config in PERIL_CONFIGS.items():
+        df_subset = claims_common.filter_claims_by_iso_peril(
+            df, iso_perils=config["iso_perils_included"]
+        )
+        df_claims = claims_common.aggregate_to_claim_level(
+            df_subset,
+            iso_peril_group=config["peril_model_label"],
+            iso_perils=config["iso_perils_included"],
+        )
+        df_claims = claims_common.apply_catastrophe_filter(
+            df_claims, exclude_catastrophe=config["exclude_catastrophe"]
+        )
+
+        # Keep opening information at exactly the existing target claim grain.
+        # Do not impute dates or silently discard eligible claims with bad dates.
+        df_dates = (
+            df_subset.groupby(claim_keys, as_index=False, dropna=False)
+            .agg(
+                opening_qtr=("opening_qtr", "min"),
+                opening_max=("opening_qtr", "max"),
+                opening_count=("opening_qtr", "count"),
+                loss_min=("date_of_loss", "min"),
+                loss_max=("date_of_loss", "max"),
+                loss_count=("date_of_loss", "count"),
+                row_count=("opening_qtr", "size"),
+            )
+        )
+        df_claims = df_claims[claim_keys + ["date_of_loss"]].merge(
+            df_dates, on=claim_keys, how="left", validate="one_to_one"
+        )
+        invalid = (
+            df_claims[claim_keys].isna().any(axis=1)
+            | df_claims[claim_keys[:-1]].eq("").any(axis=1)
+            | df_claims["opening_qtr"].isna()
+            | ~df_claims["opening_qtr"].dt.is_quarter_end
+            | df_claims["opening_qtr"].ne(df_claims["opening_max"])
+            | df_claims["opening_count"].ne(df_claims["row_count"])
+            | df_claims["date_of_loss"].isna()
+            | df_claims["loss_min"].ne(df_claims["loss_max"])
+            | df_claims["loss_count"].ne(df_claims["row_count"])
+            | df_claims["date_of_loss"].dt.year.ne(df_claims["a_year"])
+        ).fillna(True)
+        if invalid.any():
+            raise ValueError(
+                f"{group}: {int(invalid.sum()):,} eligible claims have invalid "
+                "keys, loss dates or missing/conflicting/invalid opening quarters."
+            )
+
+        # Annual cutoffs and recency use calendar dates, not times of day.
+        df_claims["date_of_loss"] = df_claims["date_of_loss"].dt.normalize()
+        df_claims["opening_qtr"] = df_claims["opening_qtr"].dt.normalize()
+        base_events[group] = df_claims[claim_keys + ["date_of_loss", "opening_qtr"]]
+
+    # Each individual claim must occur at most once per policy-building across
+    # all base groups and accident years, even when financial rows are repeated.
+    df_events = pd.concat(base_events.values(), ignore_index=True)
+    if df_events.duplicated(["claim_nbr", *entity_keys]).any():
+        raise ValueError("Duplicate eligible claim events across base groups or accident years.")
+
+    history_index = pd.MultiIndex.from_frame(df_history[HISTORY_KEYS])
+    years = sorted(df_history["year"].unique())
+
+    for group, df_claims in base_events.items():
+        annual_history = []
+        for year in years:
+            reference_date = pd.Timestamp(year=int(year), month=1, day=1)
+            window_start = pd.Timestamp(year=int(year) - 5, month=1, day=1)
+            prior = df_claims.loc[
+                (df_claims["date_of_loss"] < reference_date)
+                & (df_claims["opening_qtr"] < reference_date)
+            ]
+            if prior.empty:
+                continue
+
+            stats = prior.groupby(entity_keys)["date_of_loss"].agg(
+                count_lifetime="size", latest_loss="max"
+            )
+            recent = prior.loc[prior["date_of_loss"] >= window_start]
+            stats["count_5yr"] = (
+                recent.groupby(entity_keys).size().reindex(stats.index, fill_value=0)
+            )
+            stats["years_since_last"] = (
+                (reference_date - stats["latest_loss"]).dt.days / 365.25
+            )
+            stats["year"] = year
+            annual_history.append(stats.drop(columns="latest_loss").reset_index())
+
+        # Aggregate only eligible events each year, then align once to the full
+        # scaffold. Never expand all policy-years against all transaction rows.
+        if annual_history:
+            stats = (
+                pd.concat(annual_history, ignore_index=True)
+                .set_index(HISTORY_KEYS)
+                .reindex(history_index)
+            )
+            for suffix in ["count_lifetime", "count_5yr"]:
+                df_history[f"history_{group}_{suffix}"] = (
+                    stats[suffix].fillna(0).astype(int).to_numpy()
+                )
+            df_history[f"history_{group}_years_since_last"] = (
+                stats["years_since_last"].to_numpy()
+            )
+        else:
+            df_history[f"history_{group}_count_lifetime"] = 0
+            df_history[f"history_{group}_count_5yr"] = 0
+            df_history[f"history_{group}_years_since_last"] = float("nan")
+
+    for group, members in HISTORY_GROUPS.items():
+        if (not members or group in PERIL_CONFIGS
+                or len(members) != len(set(members))
+                or not set(members).issubset(PERIL_CONFIGS)):
+            raise ValueError(f"Invalid base members for secondary history group {group}.")
+        for suffix in ["count_lifetime", "count_5yr"]:
+            df_history[f"history_{group}_{suffix}"] = df_history[
+                [f"history_{member}_{suffix}" for member in members]
+            ].sum(axis=1)
+        df_history[f"history_{group}_years_since_last"] = df_history[
+            [f"history_{member}_years_since_last" for member in members]
+        ].min(axis=1)
+
+    return df_history
+
+
 def build_combined_claim_history(
     df_peril_loss,
     df_non_cig_loss,
     df_policy_year,
     claim_history_years=100,
 ):
-    """Combine existing CIG claim history with non-CIG prior-loss history."""
+    """Combine unchanged legacy histories and configured prior-claim predictors."""
     df_history = build_claim_history(
         df_peril_loss=df_peril_loss,
         df_policy_year=df_policy_year,
@@ -561,8 +714,9 @@ def build_combined_claim_history(
         validate="one_to_one",
     )
 
-    return (
+    df_history = (
         df_history[COMBINED_HISTORY_OUTPUT_COLS]
         .sort_values(HISTORY_KEYS)
         .reset_index(drop=True)
     )
+    return append_configured_claim_history(df_peril_loss, df_history)

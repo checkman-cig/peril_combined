@@ -11,14 +11,15 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.config import LOCAL_DATA_ROOT
+from src.claims.common import CLASSIFIED_CLAIMS_RELATIVE_PATH
 
 
 _DEPENDENCIES = {
     "runner": PROJECT_ROOT / "scripts" / "01_build_claims_history.py",
     "common": PROJECT_ROOT / "src" / "claims" / "common.py",
-    "classification": PROJECT_ROOT / "src" / "claims" / "classification.py",
-    "iso_replay": PROJECT_ROOT / "src" / "claims" / "_iso_replay.py",
+    "classified_claims": LOCAL_DATA_ROOT / CLASSIFIED_CLAIMS_RELATIVE_PATH,
     "history": PROJECT_ROOT / "src" / "claims" / "history.py",
+    "config": PROJECT_ROOT / "src" / "config.py",
     "policy_year": LOCAL_DATA_ROOT / "final" / "policy_year.csv",
 }
 

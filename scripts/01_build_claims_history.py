@@ -4,6 +4,9 @@ Build shared claim-history features.
 This script creates:
     data/final/claims_history.csv
 
+Reads the local shared classified Parquet snapshot in every output mode.
+Build that snapshot first with scripts/01_build_classified_claims.py, or use pytask.
+
 Run from the project root:
     python scripts/01_build_claims_history.py --output-mode local
 
@@ -47,13 +50,6 @@ def get_oracle_password() -> str:
     return getpass.getpass("Oracle password: ")
 
 
-def create_actuarial_engine(password: str):
-    return create_engine(
-        f"oracle+oracledb://checkman:{password}"
-        "@rhporadw01.ciginsurance.com:53759/?service_name=actuaria_prod"
-    )
-
-
 def create_policy_engine(password: str):
     return create_engine(
         f"oracle+oracledb://checkman:{password}"
@@ -82,7 +78,6 @@ def run(
     project_root=DEFAULT_PROJECT_ROOT,
     local_data_root=DEFAULT_LOCAL_DATA_ROOT,
     output_mode="local",
-    claims_engine=None,
     policy_engine=None,
 ) -> Path:
     project_root = Path(project_root)
@@ -93,7 +88,6 @@ def run(
 
     from src.claims import common as claims_common
     from src.claims import history as claims_history
-    from src.claims.classification import classify_claims
 
     print(
         f"[{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] "
@@ -107,26 +101,16 @@ def run(
     )
     main_output_dir.mkdir(parents=True, exist_ok=True)
 
-    password = None
-    if claims_engine is None or policy_engine is None:
-        password = get_oracle_password()
+    snapshot_path = local_data_root / claims_common.CLASSIFIED_CLAIMS_RELATIVE_PATH
+    print(f"Loading shared classified claims: {snapshot_path}")
+    df_peril_loss = pd.read_parquet(snapshot_path)
 
-    created_claims_engine = False
     created_policy_engine = False
-
-    if claims_engine is None:
-        claims_engine = create_actuarial_engine(password)
-        created_claims_engine = True
-
     if policy_engine is None:
-        policy_engine = create_policy_engine(password)
+        policy_engine = create_policy_engine(get_oracle_password())
         created_policy_engine = True
 
     try:
-        print("Loading peril_loss_unit tables...")
-        df_peril_loss = claims_common.load_peril_loss_unit(claims_engine)
-        df_peril_loss = classify_claims(df_peril_loss)
-
         df_non_cig_loss = claims_history.load_non_cig_loss_history(
             policy_engine
         )
@@ -157,8 +141,6 @@ def run(
             print(f"Copied output to: {network_output_dir}")
 
     finally:
-        if created_claims_engine:
-            claims_engine.dispose()
         if created_policy_engine:
             policy_engine.dispose()
 

@@ -1,6 +1,13 @@
 """Common claims tools for peril input tables."""
 
+from pathlib import Path
+
 import pandas as pd
+
+
+CLASSIFIED_CLAIMS_RELATIVE_PATH = (
+    Path("interim") / "claims" / "peril_loss_unit_classified.parquet"
+)
 
 
 # BASE_OUTPUT_COLS = [
@@ -25,7 +32,6 @@ import pandas as pd
 #     "coverage",
 #     "policy_form",
 #     "claim_desc",
-#     "primary_loss_category",
 #     "iso_peril_group",
 #     "loss_paid",
 #     "dcce_paid",
@@ -60,7 +66,6 @@ FIRST_COLS = [
     "date_of_loss",
     "catastrophe",
     "iso_peril_group",
-    "primary_loss_category",
     "claim_desc",
 ]
 

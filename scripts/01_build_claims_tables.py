@@ -1,9 +1,8 @@
 """
 Build peril claims input tables.
 
-This script creates peril claim files:
-    data/final/claims_fire.csv
-    data/final/claims_storm.csv
+This script creates data/final/claims_<peril>.csv for every peril in
+    src/config.py, unless --perils selects a subset.
 
 Run from the project root:
     python scripts/01_build_claims_tables.py --output-mode local
@@ -22,69 +21,33 @@ Output modes:
         Save directly to PROJECT_ROOT / "data" / "final"
 
 Notes:
-    - The HO and DF unit-level Oracle claim tables are loaded once.
-    - Standalone run asks for the Oracle password.
-    - When called from build_inputs.py, pass in claims_engine so the password
-      only needs to be entered once.
+    - Run scripts/01_build_classified_claims.py first, or use pytask.
+    - Reads the local shared classified Parquet snapshot in every output mode.
 """
 
 from pathlib import Path
 import argparse
-import getpass
 import shutil
 import sys
-import os
 from datetime import datetime
 
-from sqlalchemy import create_engine
+import pandas as pd
 
 
 DEFAULT_PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_LOCAL_DATA_ROOT = Path(r"C:\Users\checkman\Documents\projects\peril_combined\data")
+
+if str(DEFAULT_PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(DEFAULT_PROJECT_ROOT))
+
+from src.config import PERIL_CONFIGS
+
 
 VALID_OUTPUT_MODES = {
     "local",
     "local_and_network",
     "network",
 }
-
-
-PERIL_CONFIGS = {
-    "fire": {
-        "iso_peril_group": "Fire",
-        "iso_perils": ["Fire"],
-        "exclude_catastrophe": True,
-        "output_file": "claims_fire.csv",
-        "category_module": "fire",
-    },
-    "storm": {
-        "iso_peril_group": "Storm",
-        "iso_perils": [
-            "Non-Water Storm",
-            "Water Weather",
-        ],
-        "exclude_catastrophe": False,
-        "output_file": "claims_storm.csv",
-        "category_module": "storm",
-    },
-}
-
-def get_oracle_password() -> str:
-    password = os.getenv("ORACLE_PASSWORD")
-
-    if password:
-        return password
-
-    return getpass.getpass("Oracle password: ")
-
-def create_actuarial_engine(password: str | None = None):
-    if password is None:
-        password = get_oracle_password()
-
-    return create_engine(
-        f"oracle+oracledb://checkman:{password}"
-        "@rhporadw01.ciginsurance.com:53759/?service_name=actuaria_prod"
-    )
 
 
 def get_output_dirs(project_root, local_data_root, output_mode):
@@ -114,27 +77,17 @@ def copy_outputs_to_network(saved_files, network_output_dir):
 
 def build_one_peril(df_peril_loss, config):
     from src.claims import common as claims_common
-    from src.claims import fire as fire_claims
-    from src.claims import storm as storm_claims
-
-    category_modules = {
-        "fire": fire_claims,
-        "storm": storm_claims,
-    }
 
     df_claims = claims_common.build_peril_claims(
         df_peril_loss,
-        iso_peril_group=config["iso_peril_group"],
-        iso_perils=config["iso_perils"],
+        iso_peril_group=config["peril_model_label"],
+        iso_perils=config["iso_perils_included"],
     )
 
     df_claims = claims_common.apply_catastrophe_filter(
         df_claims,
         exclude_catastrophe=config["exclude_catastrophe"],
     )
-
-    category_module = category_modules[config["category_module"]]
-    df_claims = category_module.assign_primary_loss_category(df_claims)
 
     df_claims = claims_common.aggregate_to_policy_building_year(df_claims)
     
@@ -147,7 +100,6 @@ def run(
     project_root=DEFAULT_PROJECT_ROOT,
     local_data_root=DEFAULT_LOCAL_DATA_ROOT,
     output_mode="local",
-    claims_engine=None,
     perils=None,
 ) -> list[Path]:
     project_root = Path(project_root)
@@ -157,7 +109,6 @@ def run(
         sys.path.append(str(project_root))
 
     from src.claims import common as claims_common
-    from src.claims.classification import classify_claims
 
     if perils is None:
         perils = list(PERIL_CONFIGS.keys())
@@ -179,46 +130,34 @@ def run(
 
     main_output_dir.mkdir(parents=True, exist_ok=True)
 
-    created_engine = False
-
-    if claims_engine is None:
-        claims_engine = create_actuarial_engine()
-        created_engine = True
-
+    snapshot_path = local_data_root / claims_common.CLASSIFIED_CLAIMS_RELATIVE_PATH
+    print(f"Loading shared classified claims: {snapshot_path}")
+    df_peril_loss = pd.read_parquet(snapshot_path)
     saved_files = []
 
-    try:
-        print("Loading peril_loss_unit tables once...")
-        df_peril_loss = claims_common.load_peril_loss_unit(claims_engine)
-        df_peril_loss = classify_claims(df_peril_loss)
+    for peril in perils:
+        config = PERIL_CONFIGS[peril]
 
-        for peril in perils:
-            config = PERIL_CONFIGS[peril]
+        print(f"Building {peril} claims...")
+        df_claims = build_one_peril(
+            df_peril_loss=df_peril_loss,
+            config=config,
+        )
 
-            print(f"Building {peril} claims...")
-            df_claims = build_one_peril(
-                df_peril_loss=df_peril_loss,
-                config=config,
-            )
+        output_path = main_output_dir / f"claims_{peril}.csv"
+        df_claims.to_csv(output_path, index=False)
+        saved_files.append(output_path)
 
-            output_path = main_output_dir / config["output_file"]
-            df_claims.to_csv(output_path, index=False)
-            saved_files.append(output_path)
+        print(f"Saved {peril} claims to: {output_path}")
 
-            print(f"Saved {peril} claims to: {output_path}")
+    if output_mode == "local_and_network":
+        copy_outputs_to_network(
+            saved_files=saved_files,
+            network_output_dir=network_output_dir,
+        )
+        print(f"Copied outputs to: {network_output_dir}")
 
-        if output_mode == "local_and_network":
-            copy_outputs_to_network(
-                saved_files=saved_files,
-                network_output_dir=network_output_dir,
-            )
-            print(f"Copied outputs to: {network_output_dir}")
-
-        print(f"Output mode: {output_mode}")
-
-    finally:
-        if created_engine:
-            claims_engine.dispose()
+    print(f"Output mode: {output_mode}")
 
     print(
         f"[{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] "
