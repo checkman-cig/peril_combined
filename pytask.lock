@@ -353,9 +353,13 @@ state = "65667e3adf9bd8eef1abda3ba8b1374c9bb828446e52dd9b4469446f42a2ab29"
 
 [[task]]
 id = "tasks/task_location_crosswalk.py::task_location_crosswalk"
-state = "d34e69ceade86e96d1e0bf0c6fac8d9c1d3419aa4d8b31264235101a60b424c4"
+state = "d6dac9ded1e08a98b3a451172e167b2d65c8003b6190840db38ef5e62ae2484b"
 
 [task.depends_on]
+"../../../ERM/Concentration Mgmt/Spatial Analysis - Wildfire/Shapefiles/US_CBG_POPHU/US_CBG_POPHU.dbf" = "376d8db5bacd434115d0d09b5667a0db432000fb4d44aba736c8ced69fd6b61b"
+"../../../ERM/Concentration Mgmt/Spatial Analysis - Wildfire/Shapefiles/US_CBG_POPHU/US_CBG_POPHU.prj" = "0b9041e921d9ebb43247d314608fe9e38a0b008ee793067fc1806199ea1fb9dd"
+"../../../ERM/Concentration Mgmt/Spatial Analysis - Wildfire/Shapefiles/US_CBG_POPHU/US_CBG_POPHU.shp" = "9daa0a31ee38e91d5ea646cd4e5d075afe2155590188cf7a7959ddf142f2c239"
+"../../../ERM/Concentration Mgmt/Spatial Analysis - Wildfire/Shapefiles/US_CBG_POPHU/US_CBG_POPHU.shx" = "df2a52360bdff596910f2714bb0a7179b131235cac1e48350f403dd67b7c5689"
 "C:/Users/checkman/Documents/projects/peril_combined/data/final/policy_geocoded.csv" = "824c17cf8e2b71fafd023e80a57b0b9c209f5492e4b856116a5d777b7ec547e8"
 "C:/Users/checkman/Documents/projects/peril_combined/data/raw/census/tiger_2024/AZ/tl_2024_04_place.shp" = "2aefa76d41a33ecbdcb1c0f28af5fe7b324dcd456bc941eeb059b1f1853474b1"
 "C:/Users/checkman/Documents/projects/peril_combined/data/raw/census/tiger_2024/AZ/tl_2024_04_tract.shp" = "6812c370fc25f1fb343dcead09a1a5b1e2f146aed073d038bfb2f55d37889a14"
@@ -368,10 +372,11 @@ state = "d34e69ceade86e96d1e0bf0c6fac8d9c1d3419aa4d8b31264235101a60b424c4"
 "C:/Users/checkman/Documents/projects/peril_combined/data/raw/census/tiger_2024/WA/tl_2024_53_place.shp" = "15247137181a1b58825823778ba2869689f7e3367e134c235fe2ad62b36081b2"
 "C:/Users/checkman/Documents/projects/peril_combined/data/raw/census/tiger_2024/WA/tl_2024_53_tract.shp" = "252a397ec29e619bf5bcd358588cd84aa2ec3f1c3055eb06125dbdeb93bfc1f1"
 "src/census/build_census_crosswalk.py" = "6f9f264d448a9256290f5985bee1f0c74d85fe1b420fbbaa12f0f04a4a83e147"
-"src/spatial/build_location_crosswalk.py" = "4f2bc325877133650ca35ac5eacdcd41cb04a52e32155576d2230c5a75cc62c2"
+"src/config.py" = "0b5fe9edfc00ac789a17775355a006d760569057aa207b32c08134007ac3cf59"
+"src/spatial/build_location_crosswalk.py" = "d5b8bbe89f29c943c27585efa1e59157d89e38d9e6acf8911cfe6528d939e01a"
 
 [task.produces]
-"C:/Users/checkman/Documents/projects/peril_combined/data/interim/crosswalks/location_crosswalk.csv" = "ee7fa3edacf7bb12d3c0648b35dece6c03289e59459eb9ba0a47ab13b8cf57a3"
+"C:/Users/checkman/Documents/projects/peril_combined/data/interim/crosswalks/location_crosswalk.csv" = "1905c5011786440c1ffb68e5729fdf9099136c453ce63f5860341b89af30b84a"
 
 [[task]]
 id = "tasks/task_model_data.py::task_model_data"

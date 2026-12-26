@@ -1,4 +1,4 @@
-"""Build reusable property geography crosswalk from prepared TIGER boundaries."""
+"""Build reusable property geography crosswalk from Census boundaries."""
 from pathlib import Path
 import geopandas as gpd
 import pandas as pd
@@ -9,6 +9,7 @@ def build_location_crosswalk(
     geocoded_path: str | Path,
     tiger_dir: str | Path,
     output_path: str | Path,
+    block_group_shapefile: str | Path,
 ) -> Path:
     """Build the property-to-Census-geography crosswalk."""
     geocoded_path = Path(geocoded_path)
@@ -125,6 +126,29 @@ def build_location_crosswalk(
     )
     crosswalk = crosswalk.merge(places, on=geocode_keys, how="left", validate="one_to_one")
     crosswalk["place_geoid"] = crosswalk["place_geoid"].astype("string")
+
+    state_fips_sql = ", ".join(f"'{state_fips}'" for state_fips in STATES.values())
+    census_block_groups = gpd.read_file(
+        block_group_shapefile,
+        columns=["STATEFP10", "GEOID10"],
+        where=f"STATEFP10 IN ({state_fips_sql})",
+    )
+    if set(census_block_groups["STATEFP10"]) != set(STATES.values()):
+        raise ValueError("2010 Census block group shapefile does not contain all configured states.")
+    policy_block_groups = gpd.sjoin(
+        policy_points.to_crs(census_block_groups.crs),
+        census_block_groups[["GEOID10", "geometry"]],
+        how="left",
+        predicate="within",
+    )
+    block_groups = policy_block_groups[geocode_keys + ["GEOID10"]].rename(
+        columns={"GEOID10": "block_group_geoid_2010"}
+    )
+    crosswalk = crosswalk.merge(
+        block_groups, on=geocode_keys, how="left", validate="one_to_one"
+    )
+    crosswalk["block_group_geoid_2010"] = crosswalk["block_group_geoid_2010"].astype("string")
+
     assert len(crosswalk) == len(policy_locations)
     crosswalk.to_csv(output_path, index=False)
     print(f"Matched {crosswalk['county_fips'].notna().sum():,} rows to a county")
@@ -133,6 +157,7 @@ def build_location_crosswalk(
     matched_count = crosswalk["tract_geoid"].notna().sum()
     print(f"Saved {len(crosswalk):,} rows to {output_path}")
     print(f"Matched {matched_count:,} rows to a Census tract")
+    print(f"Matched {crosswalk['block_group_geoid_2010'].notna().sum():,} rows to a 2010 Census block group")
 
     return output_path
 
