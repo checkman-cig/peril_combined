@@ -24,33 +24,33 @@ PERIL_CONFIGS = {
         "peril_model_label": "Fire",
         "iso_perils_included": ["Fire"],
         "exclude_catastrophe": True,
-        "spatial_features": ["census", "prism", "tree"],
+        "spatial_features": ["census", "prism", "tree", "credit"],
     },
     "storm": {
         "peril_model_label": "Storm",
         "iso_perils_included": ["Non-Water Storm", "Water Weather"],
         "exclude_catastrophe": False,
-        "spatial_features": ["census", "hrrr", "tree"],
+        "spatial_features": ["census", "hrrr", "tree", "credit"],
     },
     "theft": {
         "peril_model_label": "Theft/Vandalism",
         "iso_perils_included": ["Theft/Vandalism"],
         "exclude_catastrophe": True,
         "spatial_features": [
-            "census", "crime_census", "crime_jurisdiction", "crime_neighborhood"
+            "census", "crime_census", "crime_jurisdiction", "crime_neighborhood", "credit"
         ],
     },
     "liability": {
         "peril_model_label": "Liability",
         "iso_perils_included": ["Liability"],
         "exclude_catastrophe": True,
-        "spatial_features": [],
+        "spatial_features": ["credit"],
     },
     "mechanical_water": {
         "peril_model_label": "Mechanical/Water",
         "iso_perils_included": ["Breakdown", "Backup", "Leak/Burst", "Water NW"],
         "exclude_catastrophe": True,
-        "spatial_features": [],
+        "spatial_features": ["credit"],
     },
     "wildfire": {
         "peril_model_label": "Wildfire",
